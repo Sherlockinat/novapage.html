@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLORAPULSE - Smart Bloom Tracking System</title>
+    <style>
+        :root {
+            --primary: #2E8B57;
+            --secondary: #FFD700;
+            --danger: #DC143C;
+            --warning: #FF8C00;
+            --success: #228B22;
+            --light: #F5F5F5;
+            --dark: #1a1a2e;
+            --space: #0f3460;
+            --flower: #e94560;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--space) 0%, var(--dark) 50%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: white;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* HEADER */
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-icon {
+            font-size: 2.5rem;
+            color: var(--flower);
+        }
+        
+        .logo-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .team-name {
+            font-size: 0.9rem;
+            color: var(--secondary);
+            opacity: 0.8;
+        }
+        
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .language-selector {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        
+        /* MODAL STYLES */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, var(--space) 0%, var(--dark) 100%);
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            color: white;
+        }
+        
+        .close-modal {
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: var(--flower);
+        }
+        
+        .modal-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .modal-table th, .modal-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .modal-table th {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--secondary);
+        }
+        
+        /* INPUT FORM */
+        .input-form {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--flower);
+        }
+        
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        /* DASHBOARD */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: white;
+        }
+        
+        /* QUICK ACTIONS */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .action-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--flower);
+        }
+        
+        .action-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .action-btn small {
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        /* RISK INDICATOR */
+        .risk-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            border-radius: 25px;
+            font-weight: 600;
+        }
+        
+        .risk-high {
+            background: rgba(220, 20, 60, 0.3);
+            color: #ff6b6b;
+            border: 2px solid #ff6b6b;
+        }
+        
+        .risk-medium {
+            background: rgba(255, 140, 0, 0.3);
+            color: #ffd93d;
+            border: 2px solid #ffd93d;
+        }
+        
+        .risk-low {
+            background: rgba(34, 139, 34, 0.3);
+            color: #6bcf7f;
+            border: 2px solid #6bcf7f;
+        }
+        
+        /* PREDICTION CARD */
+        .prediction-card {
+            background: linear-gradient(135deg, var(--space) 0%, #e94560 100%);
+            color: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .prediction-date {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        /* ALERT CARD */
+        .alert-card {
+            background: rgba(220, 20, 60, 0.3);
+            border: 2px solid var(--danger);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            color: #ff6b6b;
+        }
+        
+        .alert-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            color: #ff6b6b;
+        }
+        
+        /* BUTTONS */
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+        
+        .btn-primary {
+            background: var(--flower);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #d1345b;
+            transform: translateY(-2px);
+        }
+        
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background: #e67e00;
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--flower);
+            color: var(--flower);
+        }
+        
+        .btn-outline:hover {
+            background: var(--flower);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .btn-calculate {
+            background: var(--flower);
+            color: white;
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            margin-top: 10px;
+        }
+        
+        .btn-calculate:hover {
+            background: #d1345b;
+            transform: translateY(-2px);
+        }
+        
+        /* PROGRESS BAR */
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            height: 8px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-high { background: var(--danger); }
+        .progress-medium { background: var(--warning); }
+        .progress-low { background: var(--success); }
+        
+        /* IRRIGATION PLAN */
+        .irrigation-plan {
+            background: rgba(46, 139, 87, 0.2);
+            border: 1px solid rgba(46, 139, 87, 0.5);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .irrigation-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            color: #6bcf7f;
+        }
+        
+        .irrigation-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .irrigation-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">🌌</div>
+                <div>
+                    <div class="logo-text">FLORAPULSE</div>
+                    <div class="team-name">NOVA DESIGNERS</div>
+                </div>
+            </div>
+            <div class="user-menu">
+                <select class="language-selector" id="languageSelector">
+                    <option value="tr">Türkçe</option>
+                    <option value="en">English</option>
+                    <option value="es">Español</option>
+                    <option value="fr">Français</option>
+                    <option value="de">Deutsch</option>
+                    <option value="ar">العربية</option>
+                    <option value="zh">中文</option>
+                </select>
+                <div>👤 <span id="user-text">Çiftçi Paneli</span></div>
+                <div>📍 <span id="current-location">Bölge Seçin</span></div>
+            </div>
+        </header>
+
+        <!-- INPUT FORM -->
+        <div class="input-form">
+            <h3 style="margin-bottom: 20px;" id="form-title">🌻 Çiçeklenme Tahmin Hesaplayıcı</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                    <label for="region" id="region-label">📍 Bölge Seçin</label>
+                    <select id="region">
+                        <option value="">Bölge seçin</option>
+                        <option value="konya">Konya - Orta Anadolu</option>
+                        <option value="ankara">Ankara - Orta Anadolu</option>
+                        <option value="eskisehir">Eskişehir - Orta Anadolu</option>
+                        <option value="california">Orta Kaliforniya</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="crop" id="crop-label">🌾 Bitki Türü</label>
+                    <select id="crop">
+                        <option value="">Bitki seçin</option>
+                        <option value="sunflower">Ayçiçeği</option>
+                        <option value="almond">Badem</option>
+                        <option value="wheat">Buğday</option>
+                        <option value="cherry">Kiraz</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="temperature" id="temp-label">🌡️ Ortalama Sıcaklık (°C)</label>
+                    <input type="number" id="temperature" placeholder="Örn: 28.5" step="0.1" min="0" max="50">
+                </div>
+                <div class="form-group">
+                    <label for="rainfall" id="rain-label">💧 Haziran Yağışı (mm)</label>
+                    <input type="number" id="rainfall" placeholder="Örn: 45" step="1" min="0" max="200">
+                </div>
+            </div>
+            <button class="btn btn-calculate" id="calculate-btn">🎯 Çiçeklenme Tahminini Hesapla</button>
+        </div>
+
+        <!-- ALERT BANNER -->
+        <div class="alert-card" id="alertBanner" style="display: none;">
+            <div class="alert-header">
+                <div>🚨</div>
+                <div><strong id="alert-title">ACİL UYARI</strong></div>
+            </div>
+            <p id="alertMessage">Bölgeniz için yüksek sıcaklık riski tahmin ediliyor.</p>
+        </div>
+
+        <!-- PREDICTION CARD -->
+        <div class="prediction-card" id="predictionCard" style="display: none;">
+            <div style="opacity: 0.9;" id="predictionYear">2025 Çiçeklenme Tahmini</div>
+            <div class="prediction-date" id="predictionDate">24 HAZİRAN</div>
+            <div style="opacity: 0.9;" id="predictionCrop">Ayçiçeği - Orta Anadolu</div>
+            <div class="risk-indicator risk-high" id="riskIndicator" style="background: rgba(255,255,255,0.2); margin-top: 15px;">
+                ⚠️ YÜKSEK RİSK
+            </div>
+        </div>
+
+        <!-- QUICK ACTIONS -->
+        <div class="quick-actions">
+            <div class="action-btn" id="calendar-btn">
+                <div class="action-icon">📅</div>
+                <div id="calendar-text">Ekim Takvimi</div>
+                <small id="calendar-desc">Optimum tarihler</small>
+            </div>
+            <div class="action-btn" id="bee-btn">
+                <div class="action-icon">🐝</div>
+                <div id="bee-text">Arı Yönetimi</div>
+                <small id="bee-desc">Kovan zamanlaması</small>
+            </div>
+            <div class="action-btn" id="climate-btn">
+                <div class="action-icon">🌡️</div>
+                <div id="climate-text">İklim Verileri</div>
+                <small id="climate-desc">Gerçek zamanlı</small>
+            </div>
+            <div class="action-btn" id="nasa-btn">
+                <div class="action-icon">📊</div>
+                <div id="nasa-text">Detaylı Rapor</div>
+                <small id="nasa-desc">NASA veri analizi</small>
+            </div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div class="dashboard">
+            <!-- SOL SÜTUN -->
+            <div>
+                <!-- RİSK ANALİZİ -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title" id="risk-title">📈 Risk Analizi</div>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span id="temp-risk-text">Sıcaklık Riski</span>
+                            <span class="risk-indicator risk-high" id="tempRisk">YÜKSEK</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-high" id="tempProgress" style="width: 85%;"></div>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span id="water-risk-text">Su Stresi</span>
+                            <span class="risk-indicator risk-high" id="waterRisk">YÜKSEK</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-high" id="waterProgress" style="width: 78%;"></div>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span id="soil-risk-text">Toprak Nemi</span>
+                            <span class="risk-indicator risk-medium" id="soilRisk">ORTA</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-medium" id="soilProgress" style="width: 45%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SULAMA ÖNERİSİ -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title" id="irrigation-title">💧 Sulama Önerileri</div>
+                    </div>
+                    <div class="irrigation-plan" id="irrigationPlan" style="display: none;">
+                        <div class="irrigation-header">
+                            <div>💦</div>
+                            <div><strong id="irrigation-plan-text">ÖZEL SULAMA PLANI</strong></div>
+                        </div>
+                        <div class="irrigation-details">
+                            <div class="irrigation-item">
+                                <div id="freq-text">Sıklık</div>
+                                <div id="irrigationFrequency">Haftada 3 kez</div>
+                            </div>
+                            <div class="irrigation-item">
+                                <div id="duration-text">Süre</div>
+                                <div id="irrigationDuration">45 dakika</div>
+                            </div>
+                            <div class="irrigation-item">
+                                <div id="amount-text">Miktar</div>
+                                <div id="irrigationAmount">25 mm</div>
+                            </div>
+                            <div class="irrigation-item">
+                                <div id="time-text">Zaman</div>
+                                <div id="irrigationTime">Sabah 06:00</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="noIrrigation" style="text-align: center; padding: 20px; opacity: 0.7;">
+                        Hesaplama yapıldıktan sonra sulama önerileri burada görünecek
+                    </div>
+                </div>
+            </div>
+
+            <!-- SAĞ SÜTUN -->
+            <div>
+                <!-- AKSİYON PLANI -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title" id="action-title">🎯 Aksiyon Planı</div>
+                    </div>
+                    <div style="margin-bottom: 15px; padding: 15px; background: rgba(46, 139, 87, 0.2); border-radius: 10px;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                            <div>✅</div>
+                            <div><strong id="action1">Ekim tarihini 1 hafta erkene al</strong></div>
+                        </div>
+                        <div style="font-size: 0.9em; color: rgba(255,255,255,0.8);" id="action1Detail">Önerilen: 15 Nisan yerine 8 Nisan</div>
+                    </div>
+                    <div style="margin-bottom: 15px; padding: 15px; background: rgba(255, 140, 0, 0.2); border-radius: 10px;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                            <div>⚠️</div>
+                            <div><strong id="action2">Arı kovanlarını 25 Haziran'da getir</strong></div>
+                        </div>
+                        <div style="font-size: 0.9em; color: rgba(255,255,255,0.8);" id="action2Detail">Geleneksel tarih: 5 Temmuz (ÇOK GEÇ!)</div>
+                    </div>
+                    <div style="margin-bottom: 15px; padding: 15px; background: rgba(220, 20, 60, 0.2); border-radius: 10px;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                            <div>🚨</div>
+                            <div><strong id="action3">Sulama programını sıklaştır</strong></div>
+                        </div>
+                        <div style="font-size: 0.9em; color: rgba(255,255,255,0.8);" id="action3Detail">Sıcak dalgası öncesi toprak nemini artır</div>
+                    </div>
+                </div>
+
+                <!-- NASA VERİLERİ -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title" id="nasa-title">🛰️ NASA Veri Analizi</div>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span>MODIS Fenoloji Verisi</span>
+                            <span style="color: var(--success);">✅ Aktif</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span>Landsat Vejetasyon</span>
+                            <span style="color: var(--success);">✅ Aktif</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span>ERA5 İklim Verisi</span>
+                            <span style="color: var(--success);">✅ Aktif</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline" style="width: 100%;" id="nasa-report-btn">📊 Detaylı NASA Raporu Gör</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACİL EYLEM BUTONLARI -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <button class="btn btn-warning" id="advisor-btn">📞 Acil Danışman Ara</button>
+            <button class="btn btn-primary" id="risk-plan-btn">🛡️ Risk Yönetim Planı Oluştur</button>
+        </div>
+    </div>
+
+    <!-- MODALLAR -->
+    <div id="calendarModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('calendarModal')">&times;</span>
+            <h2>📅 Ekim Takvimi</h2>
+            <table class="modal-table">
+                <thead>
+                    <tr>
+                        <th>Bitki Türü</th>
+                        <th>Önerilen Ekim</th>
+                        <th>Çiçeklenme</th>
+                        <th>Hasat</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Ayçiçeği</td>
+                        <td>15 Nisan - 30 Nisan</td>
+                        <td>15 Temmuz - 30 Temmuz</td>
+                        <td>15 Eylül - 30 Eylül</td>
+                    </tr>
+                    <tr>
+                        <td>Badem</td>
+                        <td>15 Şubat - 15 Mart</td>
+                        <td>15 Şubat - 1 Mart</td>
+                        <td>Ağustos - Eylül</td>
+                    </tr>
+                    <tr>
+                        <td>Buğday</td>
+                        <td>15 Ekim - 15 Kasım</td>
+                        <td>15 Mayıs - 30 Mayıs</td>
+                        <td>15 Temmuz - 30 Temmuz</td>
+                    </tr>
+                    <tr>
+                        <td>Kiraz</td>
+                        <td>15 Mart - 30 Mart</td>
+                        <td>15 Nisan - 30 Nisan</td>
+                        <td>15 Mayıs - 30 Mayıs</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="beeModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('beeModal')">&times;</span>
+            <h2>🐝 Arı Yönetimi</h2>
+            <table class="modal-table">
+                <thead>
+                    <tr>
+                        <th>Bitki Türü</th>
+                        <th>Kovan Yerleşim</th>
+                        <th>Kovan Sayısı</th>
+                        <th>Tozlaşma Süresi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Ayçiçeği</td>
+                        <td>5-7 gün önce</td>
+                        <td>2-4 kovan/hektar</td>
+                        <td>10-14 gün</td>
+                    </tr>
+                    <tr>
+                        <td>Badem</td>
+                        <td>Çiçeklenme başlangıcı</td>
+                        <td>5-8 kovan/hektar</td>
+                        <td>15-20 gün</td>
+                    </tr>
+                    <tr>
+                        <td>Meyve Bahçeleri</td>
+                        <td>%10 çiçeklenme</td>
+                        <td>3-5 kovan/hektar</td>
+                        <td>7-10 gün</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="climateModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('climateModal')">&times;</span>
+            <h2>🌡️ İklim Verileri</h2>
+            <table class="modal-table">
+                <thead>
+                    <tr>
+                        <th>Parametre</th>
+                        <th>Değer</th>
+                        <th>Trend</th>
+                        <th>Etki</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Sıcaklık</td>
+                        <td>+2.1°C (10 yılda)</td>
+                        <td>📈 Artıyor</td>
+                        <td>Erken çiçeklenme</td>
+                    </tr>
+                    <tr>
+                        <td>Yağış</td>
+                        <td>-15% (10 yılda)</td>
+                        <td>📉 Azalıyor</td>
+                        <td>Su stresi</td>
+                    </tr>
+                    <tr>
+                        <td>Nem</td>
+                        <td>-8% (10 yılda)</td>
+                        <td>📉 Azalıyor</td>
+                        <td>Polen canlılığı</td>
+                    </tr>
+                    <tr>
+                        <td>CO₂</td>
+                        <td>+45 ppm (10 yılda)</td>
+                        <td>📈 Artıyor</td>
+                        <td>Bitki büyümesi</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="nasaModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('nasaModal')">&times;</span>
+            <h2>🛰️ NASA Veri Analizi</h2>
+            <table class="modal-table">
+                <thead>
+                    <tr>
+                        <th>Veri Seti</th>
+                        <th>Çözünürlük</th>
+                        <th>Güncelleme</th>
+                        <th>Kullanım</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>MODIS MCD12Q2</td>
+                        <td>500m</td>
+                        <td>Günlük</td>
+                        <td>Fenoloji analizi</td>
+                    </tr>
+                    <tr>
+                        <td>Landsat 8-9</td>
+                        <td>30m</td>
+                        <td>16 gün</td>
+                        <td>Vejetasyon indeksi</td>
+                    </tr>
+                    <tr>
+                        <td>Sentinel-2</td>
+                        <td>10m</td>
+                        <td>5 gün</td>
+                        <td>Yüksek çözünürlük</td>
+                    </tr>
+                    <tr>
+                        <td>ERA5-Land</td>
+                        <td>9km</td>
+                        <td>Günlük</td>
+                        <td>İklim verileri</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="advisorModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('advisorModal')">&times;</span>
+            <h2>📞 Danışman Bağlantısı</h2>
+            <div style="text-align: center; padding: 30px;">
+                <div style="font-size: 4rem; margin-bottom: 20px;">📞</div>
+                <h3>Tarım Danışmanınıza Bağlanılıyor...</h3>
+                <p style="margin: 20px 0; opacity: 0.8;">Lütfen bekleyin, en yakın tarım danışmanıyla bağlantı kuruluyor</p>
+                <div style="display: flex; justify-content: center; gap: 20px; margin-top: 30px;">
+                    <button class="btn btn-primary" onclick="startCall()">🔊 Görüşmeyi Başlat</button>
+                    <button class="btn btn-outline" onclick="closeModal('advisorModal')">İptal</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="riskPlanModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('riskPlanModal')">&times;</span>
+            <h2>🛡️ Risk Yönetim Planı</h2>
+            <div style="margin: 20px 0;">
+                <h3>Özel Risk Planınız Hazır!</h3>
+                <p style="margin: 15px 0; opacity: 0.8;">Risk yönetim planınız başarıyla oluşturuldu ve kaydedildi.</p>
+                
+                <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4>📋 Plan Özeti</h4>
+                    <ul style="margin: 15px 0; padding-left: 20px;">
+                        <li>İklim değişikliği adaptasyon stratejileri</li>
+                        <li>Sulama optimizasyon planı</li>
+                        <li>Tozlaşma yönetimi protokolü</li>
+                        <li>Acil durum müdahale planı</li>
+                    </ul>
+                </div>
+                
+                <div style="display: flex; justify-content: center; gap: 15px; margin-top: 30px;">
+                    <button class="btn btn-primary" onclick="downloadPlan()">📥 Planı İndir</button>
+                    <button class="btn btn-outline" onclick="closeModal('riskPlanModal')">Kapat</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dil çeviri verileri
+        const translations = {
+            tr: {
+                user: "Çiftçi Paneli",
+                formTitle: "🌻 Çiçeklenme Tahmin Hesaplayıcı",
+                regionLabel: "📍 Bölge Seçin",
+                cropLabel: "🌾 Bitki Türü",
+                tempLabel: "🌡️ Ortalama Sıcaklık (°C)",
+                rainLabel: "💧 Haziran Yağışı (mm)",
+                calculateBtn: "🎯 Çiçeklenme Tahminini Hesapla",
+                alertTitle: "ACİL UYARI",
+                calendarText: "Ekim Takvimi",
+                calendarDesc: "Optimum tarihler",
+                beeText: "Arı Yönetimi",
+                beeDesc: "Kovan zamanlaması",
+                climateText: "İklim Verileri",
+                climateDesc: "Gerçek zamanlı",
+                nasaText: "Detaylı Rapor",
+                nasaDesc: "NASA veri analizi",
+                riskTitle: "📈 Risk Analizi",
+                tempRiskText: "Sıcaklık Riski",
+                waterRiskText: "Su Stresi",
+                soilRiskText: "Toprak Nemi",
+                irrigationTitle: "💧 Sulama Önerileri",
+                irrigationPlanText: "ÖZEL SULAMA PLANI",
+                freqText: "Sıklık",
+                durationText: "Süre",
+                amountText: "Miktar",
+                timeText: "Zaman",
+                actionTitle: "🎯 Aksiyon Planı",
+                nasaTitle: "🛰️ NASA Veri Analizi",
+                nasaReportBtn: "📊 Detaylı NASA Raporu Gör",
+                advisorBtn: "📞 Acil Danışman Ara",
+                riskPlanBtn: "🛡️ Risk Yönetim Planı Oluştur"
+            },
+            en: {
+                user: "Farmer Panel",
+                formTitle: "🌻 Bloom Prediction Calculator",
+                regionLabel: "📍 Select Region",
+                cropLabel: "🌾 Crop Type",
+                tempLabel: "🌡️ Average Temperature (°C)",
+                rainLabel: "💧 June Rainfall (mm)",
+                calculateBtn: "🎯 Calculate Bloom Prediction",
+                alertTitle: "URGENT ALERT",
+                calendarText: "Planting Calendar",
+                calendarDesc: "Optimal dates",
+                beeText: "Bee Management",
+                beeDesc: "Hive timing",
+                climateText: "Climate Data",
+                climateDesc: "Real-time",
+                nasaText: "Detailed Report",
+                nasaDesc: "NASA data analysis",
+                riskTitle: "📈 Risk Analysis",
+                tempRiskText: "Temperature Risk",
+                waterRiskText: "Water Stress",
+                soilRiskText: "Soil Moisture",
+                irrigationTitle: "💧 Irrigation Recommendations",
+                irrigationPlanText: "SPECIAL IRRIGATION PLAN",
+                freqText: "Frequency",
+                durationText: "Duration",
+                amountText: "Amount",
+                timeText: "Time",
+                actionTitle: "🎯 Action Plan",
+                nasaTitle: "🛰️ NASA Data Analysis",
+                nasaReportBtn: "📊 View Detailed NASA Report",
+                advisorBtn: "📞 Call Emergency Advisor",
+                riskPlanBtn: "🛡️ Create Risk Management Plan"
+            },
+            es: {
+                user: "Panel Agricultor",
+                formTitle: "🌻 Calculadora de Predicción de Floración",
+                regionLabel: "📍 Seleccionar Región",
+                cropLabel: "🌾 Tipo de Cultivo",
+                tempLabel: "🌡️ Temperatura Promedio (°C)",
+                rainLabel: "💧 Precipitación Junio (mm)",
+                calculateBtn: "🎯 Calcular Predicción Floración",
+                alertTitle: "ALERTA URGENTE",
+                calendarText: "Calendario Siembra",
+                calendarDesc: "Fechas óptimas",
+                beeText: "Manejo Abejas",
+                beeDesc: "Tiempo colmenas",
+                climateText: "Datos Climáticos",
+                climateDesc: "Tiempo real",
+                nasaText: "Reporte Detallado",
+                nasaDesc: "Análisis NASA",
+                riskTitle: "📈 Análisis Riesgo",
+                tempRiskText: "Riesgo Temperatura",
+                waterRiskText: "Estrés Hídrico",
+                soilRiskText: "Humedad Suelo",
+                irrigationTitle: "💧 Recomendaciones Riego",
+                irrigationPlanText: "PLAN RIEGO ESPECIAL",
+                freqText: "Frecuencia",
+                durationText: "Duración",
+                amountText: "Cantidad",
+                timeText: "Hora",
+                actionTitle: "🎯 Plan Acción",
+                nasaTitle: "🛰️ Análisis NASA",
+                nasaReportBtn: "📊 Ver Reporte NASA",
+                advisorBtn: "📞 Llamar Asesor",
+                riskPlanBtn: "🛡️ Crear Plan Riesgo"
+            }
+        };
+
+        // Mevcut dil
+        let currentLanguage = 'tr';
+
+        // Dil değiştirme fonksiyonu
+        function changeLanguage() {
+            const selector = document.getElementById('languageSelector');
+            currentLanguage = selector.value;
+            applyTranslations();
+        }
+
+        // Çevirileri uygula
+        function applyTranslations() {
+            const lang = translations[currentLanguage] || translations.tr;
+            
+            // Tüm elementleri güncelle
+            document.getElementById('user-text').textContent = lang.user;
+            document.getElementById('form-title').textContent = lang.formTitle;
+            document.getElementById('region-label').textContent = lang.regionLabel;
+            document.getElementById('crop-label').textContent = lang.cropLabel;
+            document.getElementById('temp-label').textContent = lang.tempLabel;
+            document.getElementById('rain-label').textContent = lang.rainLabel;
+            document.getElementById('calculate-btn').textContent = lang.calculateBtn;
+            document.getElementById('alert-title').textContent = lang.alertTitle;
+            document.getElementById('calendar-text').textContent = lang.calendarText;
+            document.getElementById('calendar-desc').textContent = lang.calendarDesc;
+            document.getElementById('bee-text').textContent = lang.beeText;
+            document.getElementById('bee-desc').textContent = lang.beeDesc;
+            document.getElementById('climate-text').textContent = lang.climateText;
+            document.getElementById('climate-desc').textContent = lang.climateDesc;
+            document.getElementById('nasa-text').textContent = lang.nasaText;
+            document.getElementById('nasa-desc').textContent = lang.nasaDesc;
+            document.getElementById('risk-title').textContent = lang.riskTitle;
+            document.getElementById('temp-risk-text').textContent = lang.tempRiskText;
+            document.getElementById('water-risk-text').textContent = lang.waterRiskText;
+            document.getElementById('soil-risk-text').textContent = lang.soilRiskText;
+            document.getElementById('irrigation-title').textContent = lang.irrigationTitle;
+            document.getElementById('irrigation-plan-text').textContent = lang.irrigationPlanText;
+            document.getElementById('freq-text').textContent = lang.freqText;
+            document.getElementById('duration-text').textContent = lang.durationText;
+            document.getElementById('amount-text').textContent = lang.amountText;
+            document.getElementById('time-text').textContent = lang.timeText;
+            document.getElementById('action-title').textContent = lang.actionTitle;
+            document.getElementById('nasa-title').textContent = lang.nasaTitle;
+            document.getElementById('nasa-report-btn').textContent = lang.nasaReportBtn;
+            document.getElementById('advisor-btn').textContent = lang.advisorBtn;
+            document.getElementById('risk-plan-btn').textContent = lang.riskPlanBtn;
+        }
+
+        // BloomWatch Hesaplama Motoru
+        function calculateBloom() {
+            const region = document.getElementById('region').value;
+            const crop = document.getElementById('crop').value;
+            const temperature = parseFloat(document.getElementById('temperature').value);
+            const rainfall = parseFloat(document.getElementById('rainfall').value);
+
+            // Validasyon
+            if (!region || !crop || isNaN(temperature) || isNaN(rainfall)) {
+                alert(currentLanguage === 'tr' ? 'Lütfen tüm alanları doldurun!' : 'Please fill all fields!');
+                return;
+            }
+
+            // Hesaplama algoritması
+            let baseDate = new Date('2025-06-15');
+            let riskLevel = 'YÜKSEK';
+            let alertMessage = '';
+
+            // Sıcaklık etkisi
+            const tempEffect = (temperature - 25) * 2;
+            
+            // Yağış etkisi
+            const rainEffect = (50 - rainfall) * 0.1;
+
+            // Toplam gün değişimi
+            const totalDays = Math.round(tempEffect + rainEffect);
+            
+            // Yeni tarih hesapla
+            baseDate.setDate(baseDate.getDate() + totalDays);
+
+            // Risk seviyesi belirle
+            if (temperature > 32 || rainfall < 20) {
+                riskLevel = currentLanguage === 'tr' ? 'YÜKSEK' : 'HIGH';
+                alertMessage = currentLanguage === 'tr' 
+                    ? 'Yüksek sıcaklık ve kuraklık riski! Polen canlılığı %85 azalabilir.'
+                    : 'High temperature and drought risk! Pollen viability may decrease by 85%.';
+            } else if (temperature > 28 || rainfall < 35) {
+                riskLevel = currentLanguage === 'tr' ? 'ORTA' : 'MEDIUM';
+                alertMessage = currentLanguage === 'tr' 
+                    ? 'Orta seviye risk. Sulama programını gözden geçirin.'
+                    : 'Medium risk level. Review irrigation schedule.';
+            } else {
+                riskLevel = currentLanguage === 'tr' ? 'DÜŞÜK' : 'LOW';
+                alertMessage = currentLanguage === 'tr' 
+                    ? 'Düşük risk seviyesi. Normal takvime devam edebilirsiniz.'
+                    : 'Low risk level. You can continue with normal schedule.';
+            }
+
+            // Bölge ve bitki isimleri
+            const regionName = {
+                konya: currentLanguage === 'tr' ? 'Konya - Orta Anadolu' : 'Konya - Central Anatolia',
+                ankara: currentLanguage === 'tr' ? 'Ankara - Orta Anadolu' : 'Ankara - Central Anatolia',
+                eskisehir: currentLanguage === 'tr' ? 'Eskişehir - Orta Anadolu' : 'Eskişehir - Central Anatolia',
+                california: currentLanguage === 'tr' ? 'Orta Kaliforniya' : 'Central California'
+            };
+
+            const cropName = {
+                sunflower: currentLanguage === 'tr' ? 'Ayçiçeği' : 'Sunflower',
+                almond: currentLanguage === 'tr' ? 'Badem' : 'Almond',
+                wheat: currentLanguage === 'tr' ? 'Buğday' : 'Wheat',
+                cherry: currentLanguage === 'tr' ? 'Kiraz' : 'Cherry'
+            };
+
+            // Sonuçları göster
+            document.getElementById('current-location').textContent = regionName[region];
+            document.getElementById('predictionDate').textContent = formatDate(baseDate);
+            document.getElementById('predictionCrop').textContent = cropName[crop] + ' - ' + regionName[region];
+
+            // Risk göstergesini güncelle
+            const riskIndicator = document.getElementById('riskIndicator');
+            riskIndicator.className = 'risk-indicator ' + 
+                (riskLevel.includes('YÜKSEK') || riskLevel === 'HIGH' ? 'risk-high' : 
+                 riskLevel.includes('ORTA') || riskLevel === 'MEDIUM' ? 'risk-medium' : 'risk-low');
+            riskIndicator.innerHTML = (riskLevel.includes('YÜKSEK') || riskLevel === 'HIGH' ? '⚠️' : 
+                                      riskLevel.includes('ORTA') || riskLevel === 'MEDIUM' ? '🔸' : '✅') + ' ' + riskLevel;
+
+            // Alert mesajını güncelle
+            document.getElementById('alertMessage').textContent = alertMessage;
+            document.getElementById('alertBanner').style.display = 'block';
+
+            // Tahmin kartını göster
+            document.getElementById('predictionCard').style.display = 'block';
+
+            // Risk analizini güncelle
+            updateRiskAnalysis(temperature, rainfall);
+            
+            // Aksiyon planını güncelle
+            updateActionPlan(baseDate, riskLevel, crop);
+            
+            // Sulama planını göster
+            updateIrrigationPlan(temperature, rainfall, riskLevel);
+        }
+
+        function formatDate(date) {
+            const monthsTR = ['OCAK', 'ŞUBAT', 'MART', 'NİSAN', 'MAYIS', 'HAZİRAN', 'TEMMUZ', 'AĞUSTOS', 'EYLÜL', 'EKİM', 'KASIM', 'ARALIK'];
+            const monthsEN = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+            
+            const months = currentLanguage === 'tr' ? monthsTR : monthsEN;
+            return date.getDate() + ' ' + months[date.getMonth()];
+        }
+
+        function updateRiskAnalysis(temp, rain) {
+            // Sıcaklık riski
+            const tempRisk = temp > 32 ? 85 : temp > 28 ? 60 : 30;
+            document.getElementById('tempProgress').style.width = tempRisk + '%';
+            document.getElementById('tempRisk').textContent = temp > 32 ? 
+                (currentLanguage === 'tr' ? 'YÜKSEK' : 'HIGH') : 
+                temp > 28 ? (currentLanguage === 'tr' ? 'ORTA' : 'MEDIUM') : 
+                (currentLanguage === 'tr' ? 'DÜŞÜK' : 'LOW');
+            document.getElementById('tempRisk').className = 'risk-indicator ' + 
+                (temp > 32 ? 'risk-high' : temp > 28 ? 'risk-medium' : 'risk-low');
+
+            // Su stresi
+            const waterRisk = rain < 20 ? 78 : rain < 35 ? 55 : 25;
+            document.getElementById('waterProgress').style.width = waterRisk + '%';
+            document.getElementById('waterRisk').textContent = rain < 20 ? 
+                (currentLanguage === 'tr' ? 'YÜKSEK' : 'HIGH') : 
+                rain < 35 ? (currentLanguage === 'tr' ? 'ORTA' : 'MEDIUM') : 
+                (currentLanguage === 'tr' ? 'DÜŞÜK' : 'LOW');
+            document.getElementById('waterRisk').className = 'risk-indicator ' + 
+                (rain < 20 ? 'risk-high' : rain < 35 ? 'risk-medium' : 'risk-low');
+
+            // Toprak nemi
+            const soilRisk = 100 - waterRisk;
+            document.getElementById('soilProgress').style.width = soilRisk + '%';
+            document.getElementById('soilRisk').textContent = soilRisk > 60 ? 
+                (currentLanguage === 'tr' ? 'DÜŞÜK' : 'LOW') : 
+                soilRisk > 40 ? (currentLanguage === 'tr' ? 'ORTA' : 'MEDIUM') : 
+                (currentLanguage === 'tr' ? 'YÜKSEK' : 'HIGH');
+            document.getElementById('soilRisk').className = 'risk-indicator ' + 
+                (soilRisk > 60 ? 'risk-low' : soilRisk > 40 ? 'risk-medium' : 'risk-high');
+        }
+
+        function updateActionPlan(bloomDate, riskLevel, crop) {
+            // Ekim tarihi hesapla
+            const plantingDate = new Date(bloomDate);
+            plantingDate.setDate(plantingDate.getDate() - 75);
+
+            // Arı kovanı tarihi
+            const beeDate = new Date(bloomDate);
+            beeDate.setDate(beeDate.getDate() - 5);
+
+            document.getElementById('action1').textContent = 
+                currentLanguage === 'tr' 
+                    ? `Ekim tarihini ${formatDate(plantingDate)} olarak planlayın`
+                    : `Plan planting for ${formatDate(plantingDate)}`;
+            
+            document.getElementById('action1Detail').textContent = 
+                currentLanguage === 'tr'
+                    ? `Geleneksel tarih: 15 Nisan (${Math.abs(plantingDate.getDate() - 15)} gün fark)`
+                    : `Traditional date: 15 April (${Math.abs(plantingDate.getDate() - 15)} days difference)`;
+
+            document.getElementById('action2').textContent = 
+                currentLanguage === 'tr'
+                    ? `Arı kovanlarını ${formatDate(beeDate)} tarihinde getirin`
+                    : `Bring bee hives on ${formatDate(beeDate)}`;
+            
+            document.getElementById('action2Detail').textContent = 
+                currentLanguage === 'tr'
+                    ? 'Tam çiçeklenme dönemi için optimize edilmiş tarih'
+                    : 'Optimized date for full bloom period';
+
+            if (riskLevel.includes('YÜKSEK') || riskLevel === 'HIGH') {
+                document.getElementById('action3').textContent = 
+                    currentLanguage === 'tr' ? 'Acil sulama planı uygulayın' : 'Apply emergency irrigation plan';
+                document.getElementById('action3Detail').textContent = 
+                    currentLanguage === 'tr' 
+                        ? 'Sıcak dalgası nedeniyle sulama sıklığını %50 artırın'
+                        : 'Increase irrigation frequency by 50% due to heat wave';
+            } else {
+                document.getElementById('action3').textContent = 
+                    currentLanguage === 'tr' ? 'Sulama programını gözden geçirin' : 'Review irrigation schedule';
+                document.getElementById('action3Detail').textContent = 
+                    currentLanguage === 'tr'
+                        ? 'Mevcut koşullara göre optimizasyon önerilir'
+                        : 'Optimization recommended based on current conditions';
+            }
+        }
+
+        function updateIrrigationPlan(temp, rain, riskLevel) {
+            document.getElementById('irrigationPlan').style.display = 'block';
+            document.getElementById('noIrrigation').style.display = 'none';
+
+            // Sulama önerilerini hesapla
+            let frequency, duration, amount, time;
+
+            if (temp > 32 || rain < 20) {
+                frequency = currentLanguage === 'tr' ? 'Haftada 4 kez' : '4 times per week';
+                duration = currentLanguage === 'tr' ? '60 dakika' : '60 minutes';
+                amount = '35 mm';
+                time = currentLanguage === 'tr' ? 'Sabah 05:00' : 'Morning 05:00';
+            } else if (temp > 28 || rain < 35) {
+                frequency = currentLanguage === 'tr' ? 'Haftada 3 kez' : '3 times per week';
+                duration = currentLanguage === 'tr' ? '45 dakika' : '45 minutes';
+                amount = '25 mm';
+                time = currentLanguage === 'tr' ? 'Sabah 06:00' : 'Morning 06:00';
+            } else {
+                frequency = currentLanguage === 'tr' ? 'Haftada 2 kez' : '2 times per week';
+                duration = currentLanguage === 'tr' ? '30 dakika' : '30 minutes';
+                amount = '20 mm';
+                time = currentLanguage === 'tr' ? 'Sabah 07:00' : 'Morning 07:00';
+            }
+
+            document.getElementById('irrigationFrequency').textContent = frequency;
+            document.getElementById('irrigationDuration').textContent = duration;
+            document.getElementById('irrigationAmount').textContent = amount;
+            document.getElementById('irrigationTime').textContent = time;
+        }
+
+        // Modal fonksiyonları
+        function showCalendar() {
+            document.getElementById('calendarModal').style.display = 'block';
+        }
+
+        function showBeeManagement() {
+            document.getElementById('beeModal').style.display = 'block';
+        }
+
+        function showClimateData() {
+            document.getElementById('climateModal').style.display = 'block';
+        }
+
+        function showNASAReport() {
+            document.getElementById('nasaModal').style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function contactAdvisor() {
+            document.getElementById('advisorModal').style.display = 'block';
+        }
+
+        function startCall() {
+            alert(currentLanguage === 'tr' 
+                ? '📞 Danışmanınızla görüşme başlatılıyor...' 
+                : '📞 Starting call with your advisor...');
+            closeModal('advisorModal');
+        }
+
+        function createRiskPlan() {
+            document.getElementById('riskPlanModal').style.display = 'block';
+        }
+
+        function downloadPlan() {
+            alert(currentLanguage === 'tr' 
+                ? '📥 Risk yönetim planınız indiriliyor...' 
+                : '📥 Downloading your risk management plan...');
+            closeModal('riskPlanModal');
+        }
+
+        // Event listener'ları bağla
+        document.addEventListener('DOMContentLoaded', function() {
+            // Dil değişikliği
+            document.getElementById('languageSelector').addEventListener('change', changeLanguage);
+            
+            // Hesaplama butonu
+            document.getElementById('calculate-btn').addEventListener('click', calculateBloom);
+            
+            // Quick action butonları
+            document.getElementById('calendar-btn').addEventListener('click', showCalendar);
+            document.getElementById('bee-btn').addEventListener('click', showBeeManagement);
+            document.getElementById('climate-btn').addEventListener('click', showClimateData);
+            document.getElementById('nasa-btn').addEventListener('click', showNASAReport);
+            
+            // Diğer butonlar
+            document.getElementById('nasa-report-btn').addEventListener('click', showNASAReport);
+            document.getElementById('advisor-btn').addEventListener('click', contactAdvisor);
+            document.getElementById('risk-plan-btn').addEventListener('click', createRiskPlan);
+
+            // Animasyonları başlat
+            const riskIndicators = document.querySelectorAll('.risk-indicator');
+            riskIndicators.forEach(indicator => {
+                if (indicator.classList.contains('risk-high')) {
+                    indicator.style.animation = 'pulse 2s infinite';
+                }
+            });
+
+            // CSS Animasyonu
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes pulse {
+                    0% { opacity: 1; }
+                    50% { opacity: 0.7; }
+                    100% { opacity: 1; }
+                }
+            `;
+            document.head.appendChild(style);
+        });
+
+        // Modal dışına tıklayınca kapat
+        window.onclick = function(event) {
+            const modals = document.getElementsByClassName('modal');
+            for (let modal of modals) {
+                if (event.target == modal) {
+                    modal.style.display = 'none';
+                }
+            }
+        }
+    </script>
+</body>
+</html>
